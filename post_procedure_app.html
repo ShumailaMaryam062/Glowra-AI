@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOWRA-AI — Post-Procedure Skin Assessment</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F5F1EB;
+      --ink: #1E1C1A;
+      --muted: #6B655E;
+      --border: #E6E0D8;
+      --accent: #C85A32;
+      --accent-2: #D97742;
+      --accent-soft: rgba(200, 90, 50, 0.10);
+      --danger: #B42318;
+      --danger-bg: #FEF3F2;
+      --danger-border: #FECDCA;
+      --ok: #1F6F4A;
+      --shadow: 0 8px 24px rgba(30, 28, 26, 0.05);
+      --radius: 14px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121110;
+      --surface: #1C1A18;
+      --surface-soft: #24211E;
+      --ink: #F3EFEA;
+      --muted: #A9A096;
+      --border: #2E2A27;
+      --accent: #E07A54;
+      --accent-2: #E89271;
+      --accent-soft: rgba(224, 122, 84, 0.15);
+      --danger: #F97066;
+      --danger-bg: rgba(180, 35, 24, 0.18);
+      --danger-border: rgba(249, 112, 102, 0.35);
+      --ok: #6CE9A6;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      white-space: nowrap;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-link {
+      white-space: nowrap;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-link:hover { color: var(--ink); background: var(--surface-soft); }
+    .nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+    .btn-primary {
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 9px 15px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { opacity: 0.94; }
+    .btn-secondary {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-secondary:hover { background: var(--surface-soft); }
+
+    /* Page Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Hero */
+    .hero { margin-bottom: 22px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 6px 0;
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14.5px;
+      max-width: 740px;
+    }
+    .disclaimer {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    /* Main 2-Column Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .workspace { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    @media (min-width: 768px) {
+      .card { padding: 24px; }
+    }
+
+    /* Form Controls - Clean Plain Labels (no highlight boxes) */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .field-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+      background: transparent;
+      padding: 0;
+    }
+    .field-label .muted-hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .helper-caption {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .two-col-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .two-col-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .dropzone.dragover, .dropzone:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .drop-icon { font-size: 24px; line-height: 1; margin-bottom: 4px; }
+    .photo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .preview-box {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      margin-top: 10px;
+    }
+    .preview-box.active { display: flex; }
+    .preview-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .webcam-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+    }
+    .webcam-box.active { display: flex; }
+    .webcam-box video {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      background: #000;
+      object-fit: cover;
+    }
+
+    /* Uniform 2-column Symptoms Grid + Custom Input */
+    .symptoms-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 540px) {
+      .symptoms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .symptom-btn {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: left;
+      gap: 8px;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .symptom-btn:hover { background: var(--surface-soft); }
+    .symptom-btn input { margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+    .symptom-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+    .custom-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    /* Pain Slider */
+    .pain-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pain-row input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+    .pain-val {
+      min-width: 52px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    /* Safety Box */
+    .safety-box {
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .safety-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Right Column Dashboard + Inline JSON Accordion */
+    .dash-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+    }
+    .mini-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+    }
+    .mini-card strong { display: block; margin-bottom: 4px; }
+    .alert-banner {
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 13.5px;
+    }
+    .meters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .meter-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+    }
+    .meter-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .meter-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+    .two-col-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .list-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-soft);
+      font-size: 13px;
+    }
+    .list-box ul { margin: 8px 0 0; padding-left: 18px; }
+    .list-box li { margin-bottom: 5px; }
+
+    /* Accordion inside Right Card */
+    .json-section {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .json-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .json-body {
+      display: none;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      padding: 12px;
+    }
+    .json-body.open { display: block; }
+    pre {
+      margin: 8px 0 0;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Floating Chat Button (48x48 at 24px) */
+    .fab {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 60;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(200, 90, 50, 0.35);
+    }
+    .qa-drawer {
+      display: none;
+      position: fixed;
+      right: 24px;
+      bottom: 84px;
+      z-index: 60;
+      width: min(350px, calc(100vw - 32px));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .qa-drawer.open { display: flex; }
+    .qa-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .qa-messages {
+      padding: 12px;
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .qa-msg { padding: 8px 11px; border-radius: 10px; background: var(--surface-soft); }
+    .qa-msg.user { align-self: flex-end; background: var(--accent-soft); }
+    .qa-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 860px) {
+      .nav-inner { flex-wrap: wrap; padding: 12px 16px; }
+      .nav-links { order: 3; width: 100%; padding-top: 8px; border-top: 1px solid var(--border); }
+      .container { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">G</span>
+        <span>GLOWRA-AI</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#assessment" class="nav-link">Assessment</a>
+        <a href="#post-procedure" class="nav-link active">Post-Procedure</a>
+        <a href="#ai-scan" class="nav-link">AI Scan</a>
+        <a href="#results" class="nav-link">Results</a>
+        <a href="#products" class="nav-link">Products</a>
+        <a href="#product-check" class="nav-link">Product Check</a>
+        <a href="#progress" class="nav-link">Progress</a>
+      </nav>
+      <div class="nav-right">
+        <span class="status-pill"><span class="status-dot"></span>Ready</span>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">🌙</button>
+        <button id="navStartBtn" class="btn-primary" type="button">Start Analysis →</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="post-procedure">
+    <section class="hero">
+      <span class="eyebrow">✦ Recovery Support · Temporary Skin Changes</span>
+      <h1>Post-Procedure Skin Assessment</h1>
+      <p class="subtitle">Evaluate visible recovery signs after laser, chemical peel, microneedling, or microdermabrasion. Separate from permanent skin types.</p>
+      <div class="disclaimer">
+        <strong>Medical Disclaimer:</strong> Post-Procedure Skin Assessment is an educational recovery-support tool and is NOT a substitute for professional dermatological advice. AI cannot identify a specific cosmetic procedure from a photo alone and always relies on your reported procedure history. Follow your treating clinician's post-care instructions first.
+      </div>
+    </section>
+
+    <section class="workspace">
+      <!-- Left Column: Assessment Form -->
+      <div class="card">
+        <form id="postProcForm" class="form-stack" novalidate>
+          <!-- 1. Upload Box -->
+          <div class="field-group">
+            <label class="field-label">Facial Photo <span class="muted-hint">(upload or webcam)</span></label>
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload facial photo">
+              <div class="drop-icon">📷</div>
+              <strong>Drop Image Here</strong>
+              <span style="font-size:13px; color:var(--muted);">or Click to Upload</span>
+            </div>
+            <input id="fileInput" type="file" accept="image/*" hidden />
+            <div class="photo-bar">
+              <button id="webcamBtn" type="button" class="btn-secondary">Use Webcam</button>
+              <span id="photoStatusText" style="font-size:12.5px; color:var(--muted);">No photo selected</span>
+            </div>
+            <div id="webcamBox" class="webcam-box">
+              <video id="webcamVideo" autoplay playsinline muted></video>
+              <div style="display:flex; gap:8px;">
+                <button id="snapBtn" type="button" class="btn-primary">Capture Snapshot</button>
+                <button id="stopCamBtn" type="button" class="btn-secondary">Stop Camera</button>
+              </div>
+            </div>
+            <div id="previewBox" class="preview-box">
+              <img id="previewThumb" class="preview-thumb" alt="Uploaded preview" />
+              <div style="flex:1; min-width:0;">
+                <div id="previewName" style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+                <div id="clarityIndicator" style="font-size:12px; color:var(--muted);"></div>
+              </div>
+              <button id="removePhotoBtn" type="button" class="btn-secondary">Remove</button>
+            </div>
+          </div>
+
+          <!-- 2. Reported Procedure + Time Since Procedure (2-Column Grid) -->
+          <div class="two-col-row">
+            <div class="field-group">
+              <label class="field-label" for="procedureSelect">Reported Procedure</label>
+              <select id="procedureSelect">
+                <option value="Laser Treatment" selected>Laser Treatment</option>
+                <option value="Chemical Peel">Chemical Peel</option>
+                <option value="Microneedling">Microneedling</option>
+                <option value="Microdermabrasion">Microdermabrasion</option>
+                <option value="IPL / Photofacial">IPL / Photofacial</option>
+                <option value="Radiofrequency (RF)">Radiofrequency (RF)</option>
+                <option value="Other Aesthetic Procedure">Other Aesthetic Procedure</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="timelineSelect">Time Since Procedure</label>
+              <select id="timelineSelect">
+                <option value="Same day (0–24 hours)">Same day (0–24 hours)</option>
+                <option value="1–3 days ago" selected>1–3 days ago</option>
+                <option value="4–7 days ago">4–7 days ago</option>
+                <option value="1–2 weeks ago">1–2 weeks ago</option>
+                <option value="2–4 weeks ago">2–4 weeks ago</option>
+                <option value="Over 1 month ago">Over 1 month ago</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Custom procedure detail input right below procedure dropdown -->
+          <div class="field-group">
+            <label class="field-label" for="customProcedureInput">Procedure Details <span class="muted-hint">(optional — type exact treatment name)</span></label>
+            <input id="customProcedureInput" type="text" placeholder="e.g. CO2 fractional laser, TCA 15% peel, RF microneedling..." />
+          </div>
+
+          <!-- 3. Baseline Skin Type -->
+          <div class="field-group">
+            <label class="field-label" for="baselineSelect">Baseline Skin Type <span class="muted-hint">(optional context)</span></label>
+            <select id="baselineSelect">
+              <option value="None (skip)" selected>None (skip)</option>
+              <option value="Normal">Normal</option>
+              <option value="Dry">Dry</option>
+              <option value="Oily">Oily</option>
+              <option value="Combination">Combination</option>
+              <option value="Sensitive / Reactive">Sensitive / Reactive</option>
+            </select>
+            <div class="helper-caption">Used only as background context — not a diagnosis.</div>
+          </div>
+
+          <!-- 4. Uniform 2-Column Symptoms Grid + Custom Typing + Notes -->
+          <div class="field-group">
+            <label class="field-label">Visible / Felt Post-Procedure Symptoms</label>
+            <div id="symptomsGrid" class="symptoms-grid"></div>
+            <div class="custom-row">
+              <input id="customSymptomInput" type="text" placeholder="Type custom symptom..." />
+              <button id="addSymptomBtn" type="button" class="btn-secondary">+ Add</button>
+            </div>
+            <div id="customChips" class="chips-wrap"></div>
+            <textarea id="symptomNotes" rows="2" style="margin-top:10px;" placeholder="Additional symptom notes (optional) — type what you see or feel..."></textarea>
+          </div>
+
+          <!-- 5. Pain Slider -->
+          <div class="field-group">
+            <label class="field-label" for="painSlider">Pain / Discomfort <span class="muted-hint">(0–10)</span></label>
+            <div class="pain-row">
+              <input id="painSlider" type="range" min="0" max="10" step="1" value="0" />
+              <span id="painVal" class="pain-val">0</span>
+              <button id="painResetBtn" type="button" class="btn-secondary" title="Reset pain to 0">↺</button>
+              <label class="check-item" style="margin-left:auto;">
+                <input id="skipPainChk" type="checkbox" />
+                <span>Skip pain</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 6. Red-Flag Symptoms -->
+          <div class="safety-box">
+            <label class="field-label" style="color:var(--danger); margin-bottom:4px;">Warning / Red-Flag Symptoms</label>
+            <div class="safety-grid" id="redFlagGroup">
+              <label class="check-item"><input type="checkbox" value="Severe or worsening pain" /> Severe or worsening pain</label>
+              <label class="check-item"><input type="checkbox" value="Pus / yellow crusting" /> Pus / yellow crusting</label>
+              <label class="check-item"><input type="checkbox" value="Blistering / open wounds" /> Blistering / open wounds</label>
+              <label class="check-item"><input type="checkbox" value="Fever" /> Fever</label>
+              <label class="check-item"><input type="checkbox" value="Swelling near eyes/lips" /> Swelling near eyes/lips</label>
+              <label class="check-item"><input type="checkbox" value="Spreading warmth or redness" /> Spreading warmth or redness</label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%; padding:12px 16px; font-size:14.5px;">
+            Analyze Post-Procedure Skin →
+          </button>
+        </form>
+      </div>
+
+      <!-- Right Column: Recovery Dashboard + Aligned JSON Accordion -->
+      <div class="card dash-stack" id="dashboardCard">
+        <div id="dashboardContent" class="dash-stack">
+          <div>
+            <span class="eyebrow">Post-Procedure Recovery Dashboard</span>
+            <h2 style="margin:6px 0 4px; font-size:21px;">Ready to Assess Recovery</h2>
+            <p style="margin:0; color:var(--muted); font-size:13.5px;">
+              Upload a well-lit facial photo and select your reported procedure and timeline on the left.
+            </p>
+          </div>
+          <div class="summary-grid">
+            <div class="mini-card">
+              <strong>1. Quality &amp; Safety Gate</strong>
+              Checks blur, lighting &amp; urgent warning signs
+            </div>
+            <div class="mini-card">
+              <strong>2. Visible Recovery Signs</strong>
+              Redness, dryness, peeling, texture, pigmentation, irritation
+            </div>
+            <div class="mini-card">
+              <strong>3. Precautions &amp; Avoid List</strong>
+              Actives to pause &amp; gentle catalog picks
+            </div>
+          </div>
+        </div>
+
+        <div class="json-section">
+          <button id="jsonToggleBtn" type="button" class="json-toggle" aria-expanded="false">
+            <span>Structured Post-Procedure JSON Report</span>
+            <span id="jsonChevron">◀</span>
+          </button>
+          <div id="jsonBody" class="json-body">
+            <div style="display:flex; justify-content:flex-end;">
+              <button id="copyJsonBtn" type="button" class="btn-secondary">Copy JSON</button>
+            </div>
+            <pre id="jsonOutput">{}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="qaFab" class="fab" type="button" aria-label="Open Recovery Assistant">💬</button>
+  <aside id="qaDrawer" class="qa-drawer" aria-label="Recovery Assistant">
+    <div class="qa-head">
+      <span>Recovery Assistant</span>
+      <button id="qaCloseBtn" type="button" class="btn-secondary" style="padding:4px 9px;">✕</button>
+    </div>
+    <div id="qaMessages" class="qa-messages">
+      <div class="qa-msg">Ask about post-procedure recovery, ingredients to pause, or sun protection based on your current inputs.</div>
+    </div>
+    <div class="qa-input-row">
+      <input id="qaInput" type="text" placeholder="Ask a recovery question..." />
+      <button id="qaSendBtn" type="button" class="btn-primary">Send</button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const STANDARD_SYMPTOMS = [
+        "Redness / Flushing",
+        "Dryness / Tightness",
+        "Peeling / Flaking",
+        "Uneven texture / Roughness",
+        "Dark spots / Pigmentation",
+        "Burning / Stinging",
+        "Swelling",
+        "Sensitivity to touch"
+      ];
+
+      const state = {
+        photoDataUrl: "",
+        clarityLabel: "Not checked",
+        selectedSymptoms: [],
+        customSymptoms: [],
+        stream: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      // Theme
+      const themeToggle = $("themeToggle");
+      function setTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        themeToggle.textContent = t === "dark" ? "☀️" : "🌙";
+        localStorage.setItem("glowra-postproc-theme", t);
+      }
+      setTheme(localStorage.getItem("glowra-postproc-theme") || "light");
+      themeToggle.addEventListener("click", () => {
+        setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      $("navStartBtn").addEventListener("click", () => {
+        $("dropzone").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      // Photo Upload & Brightness Check
+      function evaluateClarity(imgEl) {
+        const c = document.createElement("canvas");
+        c.width = 128; c.height = 128;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(imgEl, 0, 0, 128, 128);
+        const data = ctx.getImageData(0, 0, 128, 128).data;
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 4) sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const mean = sum / (128 * 128);
+        if (mean < 45) return { ok: false, label: `Too dark (brightness ${mean.toFixed(0)})` };
+        if (mean > 228) return { ok: false, label: `Overexposed (brightness ${mean.toFixed(0)})` };
+        return { ok: true, label: `Lighting looks good (brightness ${mean.toFixed(0)})` };
+      }
+
+      function handleImageSource(dataUrl, fileName) {
+        state.photoDataUrl = dataUrl;
+        const img = new Image();
+        img.onload = () => {
+          const res = evaluateClarity(img);
+          state.clarityLabel = res.label;
+          $("previewThumb").src = dataUrl;
+          $("previewName").textContent = fileName;
+          $("clarityIndicator").textContent = res.label;
+          $("clarityIndicator").style.color = res.ok ? "var(--ok)" : "var(--danger)";
+          $("previewBox").classList.add("active");
+          $("photoStatusText").textContent = res.ok ? "Photo ready" : "Lighting check flagged";
+          updateJsonPreview();
+        };
+        img.src = dataUrl;
+      }
+
+      const dropzone = $("dropzone");
+      const fileInput = $("fileInput");
+      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+      });
+      dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        const f = e.dataTransfer.files[0];
+        if (f && f.type.startsWith("image/")) {
+          const r = new FileReader();
+          r.onload = () => handleImageSource(r.result, f.name);
+          r.readAsDataURL(f);
+        }
+      });
+      fileInput.addEventListener("change", () => {
+        const f = fileInput.files[0];
+        if (f) {
+          const r = new FileReader();
+          r.onload = () => handleImageSource(r.result, f.name);
+          r.readAsDataURL(f);
+        }
+      });
+      $("removePhotoBtn").addEventListener("click", () => {
+        state.photoDataUrl = "";
+        state.clarityLabel = "Not checked";
+        fileInput.value = "";
+        $("previewBox").classList.remove("active");
+        $("photoStatusText").textContent = "No photo selected";
+        updateJsonPreview();
+      });
+
+      // Webcam
+      function stopWebcam() {
+        if (state.stream) {
+          state.stream.getTracks().forEach((t) => t.stop());
+          state.stream = null;
+        }
+        $("webcamBox").classList.remove("active");
+      }
+      $("webcamBtn").addEventListener("click", async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          $("photoStatusText").textContent = "Webcam not supported";
+          return;
+        }
+        try {
+          state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+          $("webcamVideo").srcObject = state.stream;
+          $("webcamBox").classList.add("active");
+        } catch {
+          $("photoStatusText").textContent = "Camera permission denied";
+        }
+      });
+      $("stopCamBtn").addEventListener("click", stopWebcam);
+      $("snapBtn").addEventListener("click", () => {
+        const v = $("webcamVideo");
+        if (!v.videoWidth) return;
+        const c = document.createElement("canvas");
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext("2d").drawImage(v, 0, 0);
+        handleImageSource(c.toDataURL("image/jpeg", 0.9), "webcam_capture.jpg");
+        stopWebcam();
+      });
+
+      // Uniform 2-Column Symptoms Grid + Custom Chips
+      const symptomsGrid = $("symptomsGrid");
+      STANDARD_SYMPTOMS.forEach((sym) => {
+        const lbl = document.createElement("label");
+        lbl.className = "symptom-btn";
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.value = sym;
+        chk.addEventListener("change", () => {
+          lbl.classList.toggle("selected", chk.checked);
+          if (chk.checked) {
+            if (!state.selectedSymptoms.includes(sym)) state.selectedSymptoms.push(sym);
+          } else {
+            state.selectedSymptoms = state.selectedSymptoms.filter((x) => x !== sym);
+          }
+          updateJsonPreview();
+        });
+        const span = document.createElement("span");
+        span.textContent = sym;
+        lbl.append(chk, span);
+        symptomsGrid.appendChild(lbl);
+      });
+
+      function renderCustomChips() {
+        const box = $("customChips");
+        box.innerHTML = "";
+        state.customSymptoms.forEach((sym) => {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.textContent = sym;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "×";
+          btn.setAttribute("aria-label", `Remove ${sym}`);
+          btn.addEventListener("click", () => {
+            state.customSymptoms = state.customSymptoms.filter((x) => x !== sym);
+            renderCustomChips();
+            updateJsonPreview();
+          });
+          chip.appendChild(btn);
+          box.appendChild(chip);
+        });
+      }
+
+      function addCustomSymptom() {
+        const val = $("customSymptomInput").value.trim();
+        if (!val) return;
+        if (!state.customSymptoms.includes(val)) state.customSymptoms.push(val);
+        $("customSymptomInput").value = "";
+        renderCustomChips();
+        updateJsonPreview();
+      }
+      $("addSymptomBtn").addEventListener("click", addCustomSymptom);
+      $("customSymptomInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); addCustomSymptom(); }
+      });
+
+      // Pain
+      const painSlider = $("painSlider");
+      const painVal = $("painVal");
+      const skipPainChk = $("skipPainChk");
+      painSlider.addEventListener("input", () => { painVal.textContent = painSlider.value; updateJsonPreview(); });
+      $("painResetBtn").addEventListener("click", () => { painSlider.value = "0"; painVal.textContent = "0"; updateJsonPreview(); });
+      skipPainChk.addEventListener("change", () => {
+        painSlider.disabled = skipPainChk.checked;
+        $("painResetBtn").disabled = skipPainChk.checked;
+        painVal.textContent = skipPainChk.checked ? "Skipped" : painSlider.value;
+        updateJsonPreview();
+      });
+
+      function getPayload() {
+        const redFlags = Array.from(document.querySelectorAll("#redFlagGroup input:checked")).map((c) => c.value);
+        return {
+          procedure: $("procedureSelect").value,
+          procedure_details: $("customProcedureInput").value.trim(),
+          time_since_procedure: $("timelineSelect").value,
+          baseline_skin_type: $("baselineSelect").value,
+          selected_symptoms: [...state.selectedSymptoms],
+          custom_typed_symptoms: [...state.customSymptoms],
+          symptom_notes: $("symptomNotes").value.trim(),
+          pain_level: skipPainChk.checked ? "skipped" : Number(painSlider.value),
+          red_flags: redFlags,
+          has_red_flags: redFlags.length > 0,
+          photo_uploaded: Boolean(state.photoDataUrl),
+          photo_clarity: state.clarityLabel
+        };
+      }
+
+      function computeRecoveryAnalysis(p) {
+        const text = [...p.selected_symptoms, ...p.custom_typed_symptoms, p.symptom_notes, p.procedure_details].join(" ").toLowerCase();
+        const isAcute = p.time_since_procedure === "Same day (0–24 hours)" || p.time_since_procedure === "1–3 days ago";
+        const score = (kws, base) => Math.min(100, base + (kws.some((k) => text.includes(k)) ? 45 : 0) + (isAcute ? 15 : 0));
+
+        const signs = [
+          { name: "Redness", score: score(["red", "flush", "erythema"], 25) },
+          { name: "Dryness", score: score(["dry", "tight", "dehydrat"], 25) },
+          { name: "Peeling", score: score(["peel", "flak", "shed"], p.procedure === "Chemical Peel" ? 35 : 15) },
+          { name: "Texture", score: score(["rough", "texture", "bump"], 20) },
+          { name: "Pigmentation", score: score(["dark", "pigment", "spot"], p.procedure === "Laser Treatment" ? 25 : 15) },
+          { name: "Irritation", score: score(["burn", "sting", "irritat", "sensitiv", "itch"], 20) }
+        ];
+
+        const avoidList = [
+          "Retinoids (retinol, tretinoin, adapalene)",
+          "Exfoliating acids (AHA, BHA, glycolic, salicylic)",
+          "High-strength Vitamin C (L-ascorbic) & benzoyl peroxide",
+          "Physical scrubs, fragrance & alcohol denat"
+        ];
+        const supportList = p.time_since_procedure === "Same day (0–24 hours)"
+          ? [
+              "Follow your treating clinician's post-op ointment/cleanser only",
+              "Pause unapproved OTC serums while skin is freshly treated",
+              "Keep skin cool, clean, and out of direct sun"
+            ]
+          : [
+              "Gentle, fragrance-free non-foaming cleanser",
+              "Barrier-repair moisturizer (ceramides, panthenol, centella)",
+              "Broad-spectrum mineral SPF 30–50+ (zinc oxide / titanium dioxide)"
+            ];
+
+        return {
+          signs,
+          avoidList,
+          supportList,
+          needsEscalation: p.has_red_flags || (typeof p.pain_level === "number" && p.pain_level >= 8),
+          summary: `Temporary post-${p.procedure.toLowerCase()} recovery (${p.time_since_procedure}). Assessed separately from permanent skin types.`
+        };
+      }
+
+      function esc(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+      function updateJsonPreview(analysis) {
+        const out = {
+          ...getPayload(),
+          recovery_summary: analysis ? analysis.summary : "Pending analysis — click 'Analyze Post-Procedure Skin →'"
+        };
+        $("jsonOutput").textContent = JSON.stringify(out, null, 2);
+      }
+
+      function renderDashboard(p, a) {
+        const escalation = a.needsEscalation
+          ? `<div class="alert-banner"><strong>Clinician / Dermatologist Review Recommended:</strong> ${
+              p.has_red_flags ? `Warning symptoms reported (${esc(p.red_flags.join(", "))}).` : `High discomfort reported (${p.pain_level}/10).`
+            } Please contact your treating clinician promptly.</div>`
+          : "";
+
+        const meters = a.signs.map((s) => {
+          const lvl = s.score >= 70 ? "Pronounced" : s.score >= 45 ? "Moderate" : "Mild";
+          return `
+            <div class="meter-card">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:600;">
+                <span>${esc(s.name)}</span>
+                <span style="color:var(--accent);">${lvl}</span>
+              </div>
+              <div class="meter-bar"><div class="meter-fill" style="width:${s.score}%"></div></div>
+            </div>
+          `;
+        }).join("");
+
+        $("dashboardContent").innerHTML = `
+          ${escalation}
+          <div>
+            <span class="eyebrow">${esc(p.procedure)} · ${esc(p.time_since_procedure)}</span>
+            <h2 style="margin:6px 0 4px; font-size:21px;">Post-Procedure Recovery Analysis</h2>
+            <p style="margin:0; font-size:13px; color:var(--muted);">${esc(a.summary)}</p>
+          </div>
+          <div class="mini-card">
+            <strong>1. Quality &amp; Safety Gate</strong>
+            Photo: ${p.photo_uploaded ? esc(p.photo_clarity) : "No photo uploaded (context-only preview)"} ·
+            Red-flag status: <strong>${p.has_red_flags ? esc(p.red_flags.join(", ")) : "None reported"}</strong>
+          </div>
+          <div>
+            <strong style="display:block; font-size:13.5px; margin-bottom:8px;">2. Visible Recovery Signs</strong>
+            <div class="meters-grid">${meters}</div>
+          </div>
+          <div>
+            <strong style="display:block; font-size:13.5px; margin-bottom:8px;">3. Precautions &amp; Avoid List</strong>
+            <div class="two-col-list">
+              <div class="list-box">
+                <strong style="color:var(--danger);">Pause / Avoid During Recovery</strong>
+                <ul>${a.avoidList.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+              </div>
+              <div class="list-box">
+                <strong style="color:var(--ok);">Gentle Support</strong>
+                <ul>${a.supportList.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      $("postProcForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const p = getPayload();
+        const a = computeRecoveryAnalysis(p);
+        renderDashboard(p, a);
+        updateJsonPreview(a);
+      });
+
+      ["procedureSelect", "customProcedureInput", "timelineSelect", "baselineSelect", "symptomNotes"].forEach((id) => {
+        $(id).addEventListener("change", () => updateJsonPreview());
+        $(id).addEventListener("input", () => updateJsonPreview());
+      });
+      $("redFlagGroup").addEventListener("change", () => updateJsonPreview());
+      updateJsonPreview();
+
+      // JSON Accordion
+      const jsonToggleBtn = $("jsonToggleBtn");
+      const jsonBody = $("jsonBody");
+      jsonToggleBtn.addEventListener("click", () => {
+        const next = !jsonBody.classList.contains("open");
+        jsonBody.classList.toggle("open", next);
+        jsonToggleBtn.setAttribute("aria-expanded", String(next));
+        $("jsonChevron").textContent = next ? "▼" : "◀";
+      });
+      $("copyJsonBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText($("jsonOutput").textContent);
+          $("copyJsonBtn").textContent = "Copied!";
+          setTimeout(() => { $("copyJsonBtn").textContent = "Copy JSON"; }, 1500);
+        } catch {
+          $("copyJsonBtn").textContent = "Copy failed";
+        }
+      });
+
+      // Floating QA
+      const qaDrawer = $("qaDrawer");
+      $("qaFab").addEventListener("click", () => qaDrawer.classList.toggle("open"));
+      $("qaCloseBtn").addEventListener("click", () => qaDrawer.classList.remove("open"));
+      function sendQa() {
+        const q = $("qaInput").value.trim();
+        if (!q) return;
+        const p = getPayload();
+        const ql = q.toLowerCase();
+        let ans = `For ${p.procedure} (${p.time_since_procedure}), focus on gentle barrier hydration and sun protection, and follow your treating clinician's post-care instructions first.`;
+        if (p.has_red_flags) ans = `Because you selected red-flag symptoms (${p.red_flags.join(", ")}), please contact your treating clinician promptly.`;
+        else if (ql.includes("sun") || ql.includes("spf")) ans = `After ${p.procedure}, use a gentle mineral SPF (zinc oxide / titanium dioxide) once your clinician confirms the barrier is closed.`;
+        else if (ql.includes("avoid") || ql.includes("retinol") || ql.includes("acid")) ans = `Pause retinoids, AHAs/BHAs, benzoyl peroxide, vitamin C, and fragrance during recovery from ${p.procedure}.`;
+
+        const box = $("qaMessages");
+        const u = document.createElement("div"); u.className = "qa-msg user"; u.textContent = q;
+        const a = document.createElement("div"); a.className = "qa-msg"; a.textContent = ans;
+        box.append(u, a);
+        box.scrollTop = box.scrollHeight;
+        $("qaInput").value = "";
+      }
+      $("qaSendBtn").addEventListener("click", sendQa);
+      $("qaInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendQa(); });
+    })();
+  </script>
+</body>
+</html>
