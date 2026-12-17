@@ -1730,6 +1730,7 @@ if __name__ == "__main__":
     demo.queue(max_size=8).launch(
         server_name="0.0.0.0",
         server_port=int(os.environ.get("PORT", 7860)),
+        ssr_mode=False,
         theme=gr.themes.Soft(primary_hue="pink", neutral_hue="slate"),
         css=ui_theme.CUSTOM_CSS,
         head=ui_theme.HEAD_HTML,
