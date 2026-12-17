@@ -1,15 +1,3 @@
----
-title: GLOWRA-AI Skin Advisor
-emoji: 🌸
-colorFrom: pink
-colorTo: purple
-sdk: gradio
-sdk_version: 6.33.0
-python_version: "3.11"
-app_file: app.py
-pinned: false
----
-
 <div align="center">
 
 # 🌸 GLOWRA-AI
