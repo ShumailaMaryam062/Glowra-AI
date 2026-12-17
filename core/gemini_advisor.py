@@ -157,7 +157,7 @@ def _image_part(img: Image.Image):
         ) from e
 
 
-def _classify_exception(exc: Exception) -> tuple[bool, GeminiError]:
+def _classify_exception(exc: Exception, model_name: str | None = None) -> tuple[bool, GeminiError]:
     """Return (retryable, structured GeminiError) without exposing secrets."""
     msg = str(exc)
     low = msg.lower()
@@ -183,11 +183,12 @@ def _classify_exception(exc: Exception) -> tuple[bool, GeminiError]:
             user_message="Gemini API permission denied (403). Check that your API key has access to this model.",
         )
     if status == 404 or "not_found" in low:
+        m_name = model_name or config.GEMINI_MODEL
         return False, GeminiError(
-            f"Gemini model not found (404): {config.GEMINI_MODEL}",
+            f"Gemini model not found (404): {m_name}",
             status_code=404,
             error_code="model_not_found",
-            user_message=f"Configured Gemini model '{config.GEMINI_MODEL}' was not found (404).",
+            user_message=f"Configured Gemini model '{m_name}' was not found (404).",
         )
     if status == 400 or "invalid_argument" in low:
         return False, GeminiError(
@@ -269,7 +270,7 @@ def _generate(contents, schema, system_instruction: str, thinking_budget: int):
                     raise
                 last_err = ge
             except Exception as e:
-                retryable, classified = _classify_exception(e)
+                retryable, classified = _classify_exception(e, model_name=model_name)
                 log.warning(
                     "Gemini model=%s attempt %d/%d failed (%s): %s",
                     model_name, attempt + 1, config.GEMINI_MAX_RETRIES + 1, classified.error_code, classified,

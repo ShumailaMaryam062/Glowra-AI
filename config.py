@@ -67,10 +67,11 @@ FACE_PADDING = 0.20            # fractional padding around detected face box
 MIN_FACE_FRACTION = 0.08       # face must cover >= 8% of image area to be cropped
 
 # ---- Gemini -----------------------------------------------------------------
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-flash-lite-latest"
 GEMINI_FALLBACK_MODELS = [
-    "gemini-flash-lite-latest",
-    "gemini-2.0-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-flash-latest",
+    "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite-preview",
 ]
 GEMINI_TIMEOUT_MS = 60_000
