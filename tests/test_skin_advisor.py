@@ -10,10 +10,10 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import app
-import catalog_loader
 import config
-import pdf_report
-import quality_gate
+from core import catalog_loader
+from core import pdf_report
+from core import quality_gate
 
 
 def test_quality_gate_rejects_small_dark_bright_blurry():
@@ -89,7 +89,7 @@ def test_post_procedure_validation_and_navigation():
 
 
 def test_post_procedure_universal_comparison_and_safety_rules():
-    import gemini_advisor as ga
+    from core import gemini_advisor as ga
 
     # 1. Within 24 hours & unknown procedure suppress products in both Python safety & catalog
     s_24h = ga.evaluate_post_procedure_safety({"timeline": "Within 24 hours", "procedure": "Laser Treatment"})
@@ -196,8 +196,8 @@ def test_post_procedure_pdf_generation():
 
 
 def test_ecommerce_url_validation_pkr_and_live_stores():
-    import ecommerce_catalog
-    import ui_components as ui
+    from core import ecommerce_catalog
+    from ui import ui_components as ui
 
     assert not ecommerce_catalog.validate_purchase_url("https://www.google.com/search?q=jenpharm")
     assert not ecommerce_catalog.validate_purchase_url("https://www.naheed.pk/catalogsearch/result/?q=cleanser")
@@ -240,8 +240,8 @@ def test_ecommerce_url_validation_pkr_and_live_stores():
 
 
 def test_cross_check_three_states_display():
-    import ui_components as ui
-    from inference import Prediction
+    from ui import ui_components as ui
+    from core.inference import Prediction
 
     pred = Prediction(
         top_class="normal",
@@ -295,8 +295,8 @@ def test_cross_check_three_states_display():
 
 
 def test_category_mapping_and_scope_gate_states():
-    import gemini_advisor as ga
-    import inference
+    from core import gemini_advisor as ga
+    from core import inference
 
     # 1. Category synonym normalization
     assert config.normalize_supported_category("Atopic Dermatitis") == "eczema"

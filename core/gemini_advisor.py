@@ -371,8 +371,8 @@ def cross_check_and_recommend(
     report: dict,
     visual_hint: Optional[str] = None,
 ) -> AdvisorResult:
-    import catalog_loader
-    import ecommerce_catalog
+    from core import catalog_loader
+    from core import ecommerce_catalog
 
     cond = report.get("detected_condition", {}).get("class", "normal").lower()
     ua = report.get("user_assessment", {})
@@ -428,7 +428,7 @@ def cross_check_and_recommend(
 
 def enrich_recommendations(result: AdvisorResult) -> list[dict]:
     """Convert structured Pakistani-brand picks into plain dicts with verified e-commerce links & PKR pricing."""
-    import ecommerce_catalog
+    from core import ecommerce_catalog
 
     labels = {1: "Primary Pick", 2: "Supporting Step", 3: "Daily Essential"}
     out = []
@@ -510,7 +510,7 @@ def check_product_compatibility(
     product_notes: str,
     skin_context: dict,
 ) -> CompatibilityResult:
-    import catalog_loader
+    from core import catalog_loader
 
     parts: list = []
     if face_img is not None:
@@ -528,7 +528,7 @@ def check_product_compatibility(
     parts.append(payload)
     res: CompatibilityResult = _generate(parts, CompatibilityResult, _COMPAT_SYSTEM, thinking_budget=1024)
     res.safer_alternatives = res.safer_alternatives[:3]
-    import ecommerce_catalog
+    from core import ecommerce_catalog
     for alt in res.safer_alternatives:
         ecom = ecommerce_catalog.enrich_with_ecommerce(alt.brand_name, alt.product_name)
         alt.purchase_url = ecom.get("purchase_url")
@@ -857,8 +857,8 @@ def _ground_post_procedure(
 
 def enrich_post_procedure_recommendations(result: PostProcedureAssessmentResult) -> list[dict]:
     """Merge Gemini's post-procedure reasoning with verified CSV facts, PKR pricing & direct URLs."""
-    import catalog_loader
-    import ecommerce_catalog
+    from core import catalog_loader
+    from core import ecommerce_catalog
 
     facts = catalog_loader.get_products_by_ids([p.product_id for p in result.recommendations])
     labels = {1: "Best Match", 2: "Alternative Option", 3: "Alternative Option"}

@@ -151,23 +151,32 @@ flowchart LR
 
 ```text
 skin_advisor/
-├── app.py                     # Gradio UI, 8-screen navigation, and assessment pipelines
-├── config.py                  # Model hyperparameters, quality thresholds, Gemini config, UI lists
-├── quality_gate.py            # OpenCV blur/exposure checks and Haar-cascade face cropping
-├── inference.py               # EfficientNet-B0 loader, preprocessing, and Plotly bar chart
-├── gemini_advisor.py          # Gemini scope gate, cross-check, compatibility, and post-procedure AI
-├── catalog_loader.py          # products.csv loader and safety-aware candidate filtering
-├── ecommerce_catalog.py       # Verified Pakistani Shopify store matching and PKR pricing
-├── pdf_report.py              # ReportLab PDF generator for Standard and Post-Procedure reports
-├── ui_components.py           # HTML/SVG renderers for all 8 screens and results dashboards
-├── ui_theme.py                # Rose/mauve/ivory CSS design system and Light/Dark mode styles
-├── products.csv               # Curated skincare product catalog
+├── app.py                     # Gradio UI entrypoint, 8-screen navigation & pipelines
+├── config.py                  # Model hyperparameters, thresholds, Gemini config & UI lists
 ├── requirements.txt           # CPU-compatible Python dependencies
+├── render.yaml                # Render deployment blueprint
+├── .env.example               # Template for GEMINI_API_KEY environment variable
 ├── .gitattributes             # Git LFS tracking for *.pth model weights
 ├── .gitignore                 # Excludes .env, caches, and local artifacts
+├── core/                      # Backend AI, vision, catalog & PDF modules
+│   ├── __init__.py
+│   ├── quality_gate.py        # OpenCV blur/exposure checks & Haar-cascade face cropping
+│   ├── inference.py           # EfficientNet-B0 loader, preprocessing & Plotly bar chart
+│   ├── gemini_advisor.py      # Gemini scope gate, cross-check, compatibility & post-procedure AI
+│   ├── catalog_loader.py      # data/products.csv loader & safety-aware candidate filtering
+│   ├── ecommerce_catalog.py   # Verified Pakistani Shopify store matching & PKR pricing
+│   └── pdf_report.py          # ReportLab PDF generator for Standard & Post-Procedure reports
+├── ui/                        # Gradio UI theme & component renderers
+│   ├── __init__.py
+│   ├── ui_theme.py            # Rose/mauve/ivory CSS design system & Light/Dark mode styles
+│   └── ui_components.py       # HTML/SVG renderers for all 8 Gradio screens
+├── data/
+│   └── products.csv           # Curated skincare product catalog
 ├── assets/
 │   ├── face_3d.png            # Hero facial visualization asset
 │   └── home_screen.jpg        # Application Home screen screenshot
+├── docs/
+│   └── Project_Proposal.docx  # Project proposal document
 ├── models/
 │   └── best_skin_model.pth    # Fine-tuned EfficientNet-B0 weights (Git LFS)
 └── tests/

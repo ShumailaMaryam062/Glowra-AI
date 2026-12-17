@@ -12,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 # ---- Paths -----------------------------------------------------------------
 MODEL_PATH = BASE_DIR / "models" / "best_skin_model.pth"
-CATALOG_PATH = BASE_DIR / "products.csv"
+CATALOG_PATH = BASE_DIR / "data" / "products.csv"
 
 # ---- Model / preprocessing (from notebook) ----------------------------------
 CLASS_NAMES = ["acne", "eczema", "normal", "pigmentation"]  # index == training label

@@ -13,13 +13,13 @@ import gradio as gr
 from dotenv import load_dotenv
 from PIL import Image, ImageOps
 
-import catalog_loader
 import config
-import gemini_advisor as ga
-import pdf_report
-import quality_gate
-import ui_components as ui
-import ui_theme
+from core import catalog_loader
+from core import gemini_advisor as ga
+from core import pdf_report
+from core import quality_gate
+from ui import ui_components as ui
+from ui import ui_theme
 
 load_dotenv()  # local .env; on Hugging Face Spaces use a Secret named GEMINI_API_KEY
 logging.basicConfig(level=logging.INFO)
@@ -304,7 +304,7 @@ def run_pipeline(image, skin_type, symptoms, pain, skip_pain, duration, red_flag
 
     # Stage 4: Running EfficientNet-B0 Model
     yield _yield_scan(3, 66, "Running EfficientNet-B0 4-class dermatology classifier...")
-    import inference  # lazy import so UI starts fast
+    from core import inference  # lazy import so UI starts fast
 
     pred = inference.predict(crop.image)
     fig = inference.score_chart(pred)

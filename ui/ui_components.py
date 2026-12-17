@@ -36,7 +36,7 @@ def pil_to_data_uri(img: Image.Image, max_side: int = 560) -> str:
 
 @lru_cache(maxsize=1)
 def _face_3d_data_uri() -> str:
-    p = Path(__file__).resolve().parent / "assets" / "face_3d.png"
+    p = config.BASE_DIR / "assets" / "face_3d.png"
     if not p.exists():
         return ""
     im = Image.open(p).convert("RGB")
