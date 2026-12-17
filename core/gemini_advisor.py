@@ -247,34 +247,41 @@ def _generate(contents, schema, system_instruction: str, thinking_budget: int):
         cfg_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=thinking_budget)
     cfg = types.GenerateContentConfig(**cfg_kwargs)
 
+    models_to_try = list(dict.fromkeys([config.GEMINI_MODEL, *getattr(config, "GEMINI_FALLBACK_MODELS", [])]))
     last_err: GeminiError | None = None
-    for attempt in range(config.GEMINI_MAX_RETRIES + 1):
-        try:
-            resp = client.models.generate_content(model=config.GEMINI_MODEL, contents=contents, config=cfg)
-            parsed = getattr(resp, "parsed", None)
-            if isinstance(parsed, schema):
-                return parsed
-            if resp.text:
-                return schema.model_validate_json(resp.text)
-            raise GeminiError(
-                "Gemini returned an empty response (possibly blocked by safety filters).",
-                error_code="empty_response",
-                user_message="The AI verification service returned an empty response. Please try a clearer photo.",
-            )
-        except GeminiError as ge:
-            # Non-retryable GeminiError (e.g. invalid image, empty response)
-            if ge.error_code in {"invalid_image", "missing_api_key", "empty_response"}:
-                raise
-            last_err = ge
-        except Exception as e:
-            retryable, classified = _classify_exception(e)
-            log.warning("Gemini attempt %d/%d failed (%s): %s", attempt + 1, config.GEMINI_MAX_RETRIES + 1, classified.error_code, classified)
-            if not retryable:
-                raise classified from e
-            last_err = classified
+    for model_name in models_to_try:
+        for attempt in range(config.GEMINI_MAX_RETRIES + 1):
+            try:
+                resp = client.models.generate_content(model=model_name, contents=contents, config=cfg)
+                parsed = getattr(resp, "parsed", None)
+                if isinstance(parsed, schema):
+                    return parsed
+                if resp.text:
+                    return schema.model_validate_json(resp.text)
+                raise GeminiError(
+                    "Gemini returned an empty response (possibly blocked by safety filters).",
+                    error_code="empty_response",
+                    user_message="The AI verification service returned an empty response. Please try a clearer photo.",
+                )
+            except GeminiError as ge:
+                # Non-retryable GeminiError (e.g. invalid image, empty response)
+                if ge.error_code in {"invalid_image", "missing_api_key", "empty_response"}:
+                    raise
+                last_err = ge
+            except Exception as e:
+                retryable, classified = _classify_exception(e)
+                log.warning(
+                    "Gemini model=%s attempt %d/%d failed (%s): %s",
+                    model_name, attempt + 1, config.GEMINI_MAX_RETRIES + 1, classified.error_code, classified,
+                )
+                last_err = classified
+                if classified.error_code == "model_not_found":
+                    break  # try next fallback model immediately
+                if not retryable:
+                    raise classified from e
 
-        if attempt < config.GEMINI_MAX_RETRIES:
-            time.sleep(1.5 * (2 ** attempt))
+            if attempt < config.GEMINI_MAX_RETRIES:
+                time.sleep(1.5 * (2 ** attempt))
 
     assert last_err is not None
     raise last_err
